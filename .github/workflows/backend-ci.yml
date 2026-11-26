@@ -1,0 +1,44 @@
+name: VoiceBook CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend-api/requirements.txt
+            voice-engine/requirements.txt
+      - name: Install Python dependencies
+        run: python -m pip install -r backend-api/requirements.txt -r voice-engine/requirements.txt
+      - name: Run backend tests
+        working-directory: backend-api
+        run: python -m unittest discover -s tests -v
+      - name: Run voice-engine tests
+        working-directory: voice-engine
+        run: python -m unittest discover -s tests -v
+      - name: Check Python syntax
+        run: python -m compileall -q backend-api voice-engine
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build

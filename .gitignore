@@ -1,0 +1,19 @@
+# Environment & Secrets
+.env
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.db
+*.sqlite3
+
+# Node / React
+dashboard-frontend/node_modules/
+dashboard-frontend/dist/
+
+# OS & Editors
+.DS_Store
+.vscode/
