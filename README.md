@@ -179,6 +179,51 @@ npm run build
 Pop-Location
 ```
 
+## Deploy on Railway (dashboard and booking API)
+
+The repository includes Dockerfiles for the backend and dashboard. Deploy these two services
+first; the real-time voice engine and live calls are a later deployment phase.
+
+1. Push the repository to GitHub and create a Railway project from that repository.
+2. Add a backend service using the repository with its **Root Directory** set to
+   `/backend-api`. Railway will detect `backend-api/Dockerfile`.
+3. Add a persistent volume to the backend service and set its mount path to `/data`. Configure
+   these backend service variables in Railway (do not upload `.env`):
+
+   ```text
+   APP_ENV=production
+   DATABASE_URL=sqlite:////data/voicebook.db
+   API_ACCESS_TOKEN=<a strong, unique random secret>
+   CLINIC_NAME=VoiceBook Clinic
+   CLINIC_TIMEZONE=UTC
+   ```
+
+   Keep the backend to one replica when using SQLite. Set the health check path to `/health`.
+   Generate a backend public domain and verify that `https://<backend-domain>/health` responds
+   before continuing. Save the API token securely; the dashboard asks for it when you use
+   protected API features.
+4. Add a dashboard service from the same GitHub repository with **Root Directory** set to
+   `/dashboard-frontend`. Railway will detect `dashboard-frontend/Dockerfile`. Add the
+   `VITE_API_BASE_URL` variable with the backend's public HTTPS origin, for example
+   `https://<backend-domain>` (no trailing path). This variable is required at build time.
+   Generate a public domain for the dashboard and redeploy if you change the API URL.
+5. Update the backend's `CORS_ORIGINS` variable to the exact dashboard origin,
+   `https://<dashboard-domain>` (no trailing slash), then redeploy the backend.
+6. Open the dashboard domain, enter the `API_ACCESS_TOKEN` when prompted, and test a booking
+   using fictional customer details. Confirm the record remains after restarting the backend;
+   this checks that the `/data` volume is mounted correctly.
+
+Railway injects its `PORT` variable at runtime; the Dockerfiles bind to it. The frontend Dockerfile
+also requires `VITE_API_BASE_URL` during its build. See Railway's documentation for
+[Dockerfiles](https://docs.railway.com/builds/dockerfiles) and
+[persistent volumes](https://docs.railway.com/volumes).
+
+Do not set `REMINDER_CHANNELS` until the relevant provider is configured and each customer has
+given the appropriate consent. Keep production secrets in Railway's service variables, not in
+GitHub or `.env.example`. The Railway deployment described here does not enable phone calls;
+live calls require deploying the voice engine as a third service and configuring its public
+WSS URL, provider credentials, Twilio webhooks, and a separate `VOICE_ENGINE_API_TOKEN`.
+
 ## Configure live calls and integrations
 
 These steps are optional. Provider accounts, usage charges, and public HTTPS/WSS endpoints may
