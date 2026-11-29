@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache
@@ -9,10 +10,10 @@ class CalendarServiceError(RuntimeError):
 
 
 def calendar_status():
+    credentials_json = os.getenv("GOOGLE_CALENDAR_CREDENTIALS_JSON", "").strip()
     credentials_file = os.getenv("GOOGLE_CALENDAR_CREDENTIALS_FILE", "")
     configured = bool(
-        credentials_file
-        and os.path.isfile(credentials_file)
+        (credentials_json or (credentials_file and os.path.isfile(credentials_file)))
         and os.getenv("GOOGLE_CALENDAR_ID")
     )
     return {
@@ -34,10 +35,18 @@ def _calendar_client():
         from google.oauth2.service_account import Credentials
         from googleapiclient.discovery import build
 
-        credentials = Credentials.from_service_account_file(
-            os.environ["GOOGLE_CALENDAR_CREDENTIALS_FILE"],
-            scopes=["https://www.googleapis.com/auth/calendar"],
-        )
+        scopes = ["https://www.googleapis.com/auth/calendar"]
+        credentials_json = os.getenv("GOOGLE_CALENDAR_CREDENTIALS_JSON", "").strip()
+        if credentials_json:
+            credentials = Credentials.from_service_account_info(
+                json.loads(credentials_json),
+                scopes=scopes,
+            )
+        else:
+            credentials = Credentials.from_service_account_file(
+                os.environ["GOOGLE_CALENDAR_CREDENTIALS_FILE"],
+                scopes=scopes,
+            )
         return build("calendar", "v3", credentials=credentials, cache_discovery=False)
     except Exception as exc:
         raise CalendarServiceError(f"Google Calendar configuration failed: {exc}") from exc

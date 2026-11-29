@@ -1,19 +1,11 @@
 export default function MetricsCard({ title, value, subtitle, highlight = false }) {
   return (
-    <div
-      style={{
-        padding: "16px 20px",
-        borderRadius: 10,
-        background: highlight ? "#ecfdf5" : "#ffffff",
-        border: "1px solid #e4e4e7",
-        minWidth: 180,
-      }}
-    >
-      <div style={{ fontSize: 12, color: "#71717a", fontWeight: 600 }}>{title}</div>
-      <div style={{ fontSize: 24, fontWeight: 700, color: highlight ? "#065f46" : "#18181b", marginTop: 4 }}>
+    <div className={`panel metric-card${highlight ? " highlighted" : ""}`}>
+      <div className="metric-title">{title}</div>
+      <div className="metric-value">
         {value}
       </div>
-      {subtitle && <div style={{ fontSize: 12, color: "#52525b", marginTop: 2 }}>{subtitle}</div>}
+      {subtitle && <div className="metric-subtitle">{subtitle}</div>}
     </div>
   );
 }

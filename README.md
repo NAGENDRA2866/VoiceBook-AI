@@ -123,7 +123,7 @@ are optional. The defaults use SQLite, the local backend URL, and UTC for clinic
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER` | Twilio voice and messaging integration. |
 | `PUBLIC_BACKEND_URL` | Public HTTPS URL of the backend for Twilio webhooks. |
 | `VOICE_ENGINE_PUBLIC_URL`, `VOICE_ENGINE_WS_URL` | Public voice-engine HTTPS origin and WSS call URL. The WebSocket URL must end in `/ws/call`. |
-| `GOOGLE_CALENDAR_CREDENTIALS_FILE`, `GOOGLE_CALENDAR_ID` | Optional Google Calendar service-account file and calendar ID. Keep the credentials file outside version control. |
+| `GOOGLE_CALENDAR_CREDENTIALS_FILE`, `GOOGLE_CALENDAR_CREDENTIALS_JSON`, `GOOGLE_CALENDAR_ID` | Optional Google Calendar service-account credentials (a file path locally or JSON secret in Railway) and calendar ID. Keep credentials outside version control. |
 | `REMINDER_HOURS`, `REMINDER_CHANNELS` | Reminder lead time and enabled channels (`sms`, `voice`, or both). Leave channels empty to keep the scheduler off. |
 | `APP_ENV` | Set to `production` only after configuring required security tokens and HTTPS/WSS. |
 
@@ -238,9 +238,11 @@ be required.
    messaging webhook as `POST https://<backend-host>/telephony/sms`.
 4. Set distinct, strong values for `API_ACCESS_TOKEN` and `VOICE_ENGINE_API_TOKEN`. Set
    `APP_ENV=production` only after HTTPS/WSS, tokens, CORS, and provider settings are ready.
-5. To use Google Calendar, enable its API, create a service account, share the target calendar
-   with that account, and configure the calendar ID and credentials-file path. Keep the JSON
-   credentials file outside the repository.
+5. To use Google Calendar, enable its API, create a service account, and share the target
+   calendar with its email address as an editor. Set `GOOGLE_CALENDAR_ID` to the target calendar
+   ID and add the service-account JSON as the Railway `GOOGLE_CALENDAR_CREDENTIALS_JSON` secret.
+   Locally, you can instead set `GOOGLE_CALENDAR_CREDENTIALS_FILE` to a credentials file kept
+   outside the repository. Set `CLINIC_TIMEZONE` to the clinic's IANA timezone.
 6. Test with provider-approved test numbers and explicit consent before enabling reminders.
    The scheduler runs inside the backend process; run only one backend worker when reminders
    are enabled.

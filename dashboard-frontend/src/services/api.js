@@ -1,5 +1,9 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
+function getApiToken() {
+  return sessionStorage.getItem("voicebook_api_token");
+}
+
 export function setApiToken(token) {
   if (token) {
     sessionStorage.setItem("voicebook_api_token", token);
@@ -9,7 +13,7 @@ export function setApiToken(token) {
 }
 
 async function getJson(path) {
-  const token = sessionStorage.getItem("voicebook_api_token");
+  const token = getApiToken();
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
   const res = await fetch(`${API_BASE}${path}`, { headers });
   if (!res.ok) {
@@ -22,7 +26,7 @@ async function getJson(path) {
 }
 
 async function postJson(path, payload) {
-  const token = sessionStorage.getItem("voicebook_api_token");
+  const token = getApiToken();
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`${API_BASE}${path}`, {
