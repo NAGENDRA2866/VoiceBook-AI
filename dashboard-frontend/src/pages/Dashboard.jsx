@@ -222,6 +222,7 @@ export default function Dashboard() {
               setApiToken(tokenDraft.trim());
               setLoadError("");
               loadAll();
+              loadSlots(date);
             }}
           >
             <input
