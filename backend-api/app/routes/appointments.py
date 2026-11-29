@@ -26,7 +26,16 @@ router = APIRouter(
     tags=["Appointments"],
     dependencies=[Depends(require_api_access)],
 )
-DAILY_SLOTS = (time(9), time(11), time(14), time(16))
+DAILY_SLOTS = (
+    time(9),
+    time(10),
+    time(11),
+    time(13),
+    time(14),
+    time(15),
+    time(16),
+    time(17),
+)
 
 
 class BookingRequest(BaseModel):

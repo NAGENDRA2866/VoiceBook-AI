@@ -92,6 +92,10 @@ export default function Dashboard() {
   }, [date, loadSlots]);
 
   useEffect(() => {
+    setRescheduleTargets({});
+  }, [date]);
+
+  useEffect(() => {
     if (form.slot_time && !slots.includes(form.slot_time)) {
       setForm((current) => ({ ...current, slot_time: "" }));
     }
@@ -137,10 +141,13 @@ export default function Dashboard() {
 
   const onReschedule = async (appointment) => {
     const slotTime = rescheduleTargets[appointment.id];
-    if (!slotTime) {
+    if (!slotTime || !slots.includes(slotTime)) {
       setNotice("Choose a date and available time before rescheduling.");
       return;
     }
+    if (!window.confirm(
+      `Reschedule ${appointment.customer_name}'s appointment to ${slotTime.replace("T", " ")}?`,
+    )) return;
     setNotice("");
     try {
       const result = await rescheduleAppointment(appointment.id, slotTime);
@@ -325,7 +332,7 @@ export default function Dashboard() {
                 />
               </label>
               <label className="field">
-                Available time
+                Available time ({slots.length} available)
                 <select
                   required
                   value={form.slot_time}
@@ -368,14 +375,16 @@ export default function Dashboard() {
             <section className="panel content-section" id="appointments">
           <div className="panel-header">
             <h2 className="panel-title">Appointments</h2>
-            <input
-              className="reschedule-date"
-              aria-label="Reschedule target date"
-              type="date"
-              min={tomorrow()}
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-            />
+            <label className="reschedule-date-control">
+              Reschedule date
+              <input
+                className="reschedule-date"
+                type="date"
+                min={tomorrow()}
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+              />
+            </label>
           </div>
           <div className="table-wrap">
             <table className="data-table">
@@ -402,21 +411,28 @@ export default function Dashboard() {
                       {appointment.status === "CONFIRMED" && (
                         <div className="action-row">
                           <select
-                            aria-label={`New time for ${appointment.customer_name}`}
+                            aria-label={`Reschedule time for ${appointment.customer_name}`}
                             value={rescheduleTargets[appointment.id] || ""}
                             onChange={(event) => setRescheduleTargets({
                               ...rescheduleTargets,
                               [appointment.id]: event.target.value,
                             })}
                           >
-                            <option value="">New time</option>
+                            <option value="">Select new time</option>
                             {slots.map((slot) => (
                               <option key={slot} value={slot}>
                                 {new Date(slot).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                               </option>
                             ))}
                           </select>
-                          <button type="button" className="secondary-button" onClick={() => onReschedule(appointment)}>Move</button>
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            disabled={!rescheduleTargets[appointment.id] || !slots.includes(rescheduleTargets[appointment.id])}
+                            onClick={() => onReschedule(appointment)}
+                          >
+                            Reschedule
+                          </button>
                           <button type="button" className="danger-button" onClick={() => onCancel(appointment)}>Cancel</button>
                         </div>
                       )}

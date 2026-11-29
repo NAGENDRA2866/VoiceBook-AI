@@ -139,8 +139,10 @@ dashboard origin, and do not expose development servers directly to the internet
 3. Choose an available slot and book using fictional test contact details.
 4. Check the appointment in the dashboard or through the API docs.
 
-The default appointment slots are 09:00, 11:00, 14:00, and 16:00 in `CLINIC_TIMEZONE`. Change
-the schedule in `backend-api/app/routes/appointments.py` to match your business before use.
+The default appointment slots are 09:00, 10:00, 11:00, 13:00, 14:00, 15:00, 16:00, and 17:00
+in `CLINIC_TIMEZONE` (12:00 is reserved for lunch). Booked appointments and Google Calendar busy
+periods are excluded from the available-time list. Change the schedule in
+`backend-api/app/routes/appointments.py` to match your business before use.
 SMS confirmations are sent only when Twilio is configured and the customer has given SMS
 consent. Reminder scheduling is disabled while `REMINDER_CHANNELS` is empty. Enable a channel
 only after configuring its provider and collecting the customer's explicit consent.

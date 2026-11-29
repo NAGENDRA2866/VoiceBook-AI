@@ -96,6 +96,26 @@ class AppointmentApiTests(unittest.TestCase):
         slots = self.client.get("/appointments/slots", params={"date": "2030-01-03"})
         self.assertNotIn(slot, slots.json()["available_slots"])
 
+    def test_available_slots_include_expanded_daytime_schedule(self):
+        response = self.client.get(
+            "/appointments/slots",
+            params={"date": "2030-01-03"},
+        )
+
+        self.assertEqual(
+            response.json()["available_slots"],
+            [
+                "2030-01-03T09:00:00",
+                "2030-01-03T10:00:00",
+                "2030-01-03T11:00:00",
+                "2030-01-03T13:00:00",
+                "2030-01-03T14:00:00",
+                "2030-01-03T15:00:00",
+                "2030-01-03T16:00:00",
+                "2030-01-03T17:00:00",
+            ],
+        )
+
     def test_booking_cancellation_and_reschedule(self):
         created = self.client.post(
             "/appointments/book",
@@ -111,11 +131,11 @@ class AppointmentApiTests(unittest.TestCase):
             f"/appointments/{appointment_id}/reschedule",
             json={
                 "caller_phone": "+15550000000",
-                "slot_time": "2030-01-03T11:00:00",
+                "slot_time": "2030-01-03T17:00:00",
             },
         )
         self.assertEqual(moved.status_code, 200)
-        self.assertEqual(moved.json()["slot_time"], "2030-01-03T11:00:00")
+        self.assertEqual(moved.json()["slot_time"], "2030-01-03T17:00:00")
 
         cancelled = self.client.post(
             f"/appointments/{appointment_id}/cancel",
@@ -164,7 +184,7 @@ class AppointmentApiTests(unittest.TestCase):
             json={
                 "customer_name": "Avery Caller",
                 "customer_phone": "+15550000000",
-                "slot_time": "2030-01-03T10:00:00",
+                "slot_time": "2030-01-03T12:00:00",
             },
         )
 
